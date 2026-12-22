@@ -34,7 +34,7 @@ button.go{background:var(--mari);font-size:32px;padding:16px 30px}button.dark{ba
 #title h1{font-size:clamp(60px,min(11.6vw,23vh),176px);line-height:.78;color:#fff6e6;text-shadow:0 .05em 0 var(--pink),0 .1em 0 var(--ink);letter-spacing:-.01em}
 #title .who{gap:12px}#title .who button{padding:5px 14px 5px 8px;display:flex;align-items:center;gap:8px}#title .who button[aria-pressed=true]{background:var(--teal);color:#fff}
 #title .lab{color:#fff6e6;font-weight:500;text-shadow:0 2px 0 var(--ink)}#title .hint{color:#ffe9c9;font-size:15px;position:absolute;left:max(6vw,20px);bottom:22px;max-width:38ch;text-shadow:0 1px 0 var(--ink),0 0 6px var(--ink)}
-#corner{position:absolute;right:16px;bottom:16px;display:flex;gap:12px}
+#corner button{white-space:nowrap}#corner{position:absolute;right:16px;bottom:16px;display:flex;gap:12px}
 @media(max-aspect-ratio:21/20){#title{align-items:center;text-align:center;justify-content:space-between;padding:44px 16px 18px}#title h1{font-size:clamp(60px,21vw,150px)}#title .bot{display:flex;flex-direction:column;align-items:center;gap:14px}#title .row{justify-content:center}#title .hint{display:none}#corner{position:static;justify-content:center}}@media(max-width:430px){#title .row{gap:12px 10px}#title button{padding-inline:12px}#title .who{gap:8px;flex-wrap:nowrap}#title .who button{flex-direction:column;gap:3px;padding:6px 8px}#b-go{flex-basis:70%}}
 @media(min-aspect-ratio:21/20){#title .bot{display:flex;flex-direction:column;gap:18px;align-items:flex-start}}
 @media(max-height:470px) and (min-aspect-ratio:21/20){#title{gap:12px;padding-top:44px}#title h1{font-size:18vh}#title .lab{display:none}#title .bot{gap:10px}#title .hint{display:none}button.go{padding:10px 24px;font-size:26px}}
@@ -45,7 +45,7 @@ button.go{background:var(--mari);font-size:32px;padding:16px 30px}button.dark{ba
     <div><p class="lab" style="margin-bottom:8px">Kto trzyma smycz?</p><div class="row who" id="who"></div></div>
     <div class="row"><button class="go" id="b-go">Na spacer!</button><button id="b-shop"></button><button id="b-rank">Ranking</button><button id="b-help">Ściąga</button></div>
     <p class="hint">Biegasz strzałkami, WASD, padem albo palcem po ekranie. Szczekanie zostaw Bazylowi.</p>
-    <div id="corner"><button data-snd="m"></button><button data-snd="s"></button></div>
+    <div id="corner"><button id="b-link" hidden>Połącz</button><button data-snd="m"></button><button data-snd="s"></button></div>
   </div>
 </section>
 
@@ -70,6 +70,7 @@ button.go{background:var(--mari);font-size:32px;padding:16px 30px}button.dark{ba
 .shop button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;text-align:left;font:400 15px/1.35 Rubik,sans-serif;padding:14px;align-items:start}.shop img{grid-row:1/4}
 .pips{display:flex;gap:4px}.pips i{width:14px;height:8px;background:#d9c4a4}.pips i.f{background:var(--teal)}.price{font:400 22px var(--px);display:flex;gap:6px;align-items:center}
 #rank ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}#rank li{background:var(--paper);display:grid;grid-template-columns:44px minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:4px 12px;align-items:center;padding:10px 14px}#rank li:first-child{background:var(--mari)}#rank li>b{font:400 29px var(--px)}#rank .pts{font:400 29px var(--px);text-align:right}
+.net{color:#fff6e6;display:grid;gap:10px;margin:0 0 16px;font-size:16px;max-width:60ch}form.net{background:#34103f;padding:14px}.net b{color:#ffd23f}.net input{font:400 22px var(--px);min-height:44px;padding:8px 12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);flex:1 1 160px;user-select:text;-webkit-user-select:text}.net input:focus-visible{outline:4px solid #fff}#rank h3.who{display:flex;gap:10px;align-items:center}[hidden]{display:none!important}
 @media(max-width:560px){#rank li{grid-template-columns:30px minmax(0,1fr) auto}#rank li span.d{grid-column:2/4;grid-row:2}}
 .evo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}.evo>div{background:var(--paper);padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}.evo .pair{display:flex;align-items:center;gap:6px;font:400 26px var(--px)}
 .foes{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-end;color:#fff6e6}.foes div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px}
@@ -1005,26 +1006,67 @@ const PAPEL=[['#...........#....','##.........##....','###.......###....','#####
  ['.##.........##...','####.......####..','###############..','.#############...','###############..','####.......####..','.##.........##...'],
  ['.......#.........','..#....#....#....','...#..###..#.....','.....#####.......','.##.#######.##...','.....#####.......','...#..###..#.....','..#....#....#....','.......#.........']];
 /* ---------- ZAPIS GRY ---------- */
+/* CLOUD_URL: adres skryptu przy Arkuszu Google. Pusty = gra bez wspólnego rankingu (tak działa wersja w Claude). */
+const CLOUD_URL='https://script.google.com/macros/s/AKfycbxQyNl69DgsOVTCJD7LVtoymhZM4qlyNAEhFtIEf4xPezGAr6YNDNcFGGuGVF1vkI7Y/exec';
 const KEY='bazyl-survivors-v1',$=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const blank=()=>({coins:0,up:{},fit:'klasyk',stage:'park',win:{},stat:{kills:0,time:0,runs:0},best:[],rev:0});
-let SAVE={cur:'tomek',snd:{m:true,s:true},p:{}};
+const blank=()=>({up:{},upv:0,win:{},best:[],dev:{},time:0,fit:'klasyk',stage:'park'});
+let SAVE={cur:'tomek',snd:{m:true,s:true},p:{},id:'',kod:''};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.p)SAVE={...SAVE,...s};}catch(e){}
-for(const k in PLAYERS)SAVE.p[k]={...blank(),...(SAVE.p[k]||{})};
+if(!SAVE.id)SAVE.id=(Date.now().toString(36)+Math.floor(Math.random()*1e9).toString(36)).slice(0,14);
+const spent=up=>Object.keys(up||{}).reduce((a,k)=>{let c=0;if(SHOP[k])for(let i=1;i<=up[k];i++)c+=SHOP[k].cost*i;return a+c;},0);
+/* smaczki i pokonani liczą się osobno na każdym urządzeniu (dev), a sumują przy odczycie: przy scalaniu nic nie ginie */
+function derive(p){const d=Object.values(p.dev),sum=k=>d.reduce((a,x)=>a+(x[k]||0),0);p.coins=Math.max(0,sum('e')-spent(p.up));p.stat={kills:sum('k'),runs:sum('r'),time:p.time};return p;}
+function norm(p){const o={...blank(),...p};if(!p.dev&&p.stat)o.dev={old:{e:(p.coins||0)+spent(p.up),k:p.stat.kills||0,r:p.stat.runs||0}},o.time=p.stat.time||0,o.upv=Object.keys(p.up||{}).length?1:0;delete o.rev;o.best=(o.best||[]).filter(b=>b&&b.v===3);return derive(o);}
+const mydev=p=>p.dev[SAVE.id]=p.dev[SAVE.id]||{e:0,k:0,r:0};
+for(const k in PLAYERS)SAVE.p[k]=norm(SAVE.p[k]||blank());
 if(!PLAYERS[SAVE.cur])SAVE.cur='tomek';
 AU.on=SAVE.snd;
 const me=()=>SAVE.p[SAVE.cur];
-function save(pid){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}if(pid){SAVE.p[pid].rev++;try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}cloudPush(pid);}}
-/* kopia w chmurze artefaktu: ten sam postęp na każdym urządzeniu właściciela; poza claude.ai gra działa bez niej */
+function store(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
+function save(pid){if(pid)derive(SAVE.p[pid]);store();if(pid){dbPush(pid);netPush(pid);}}
+/* do chmury idzie tylko to, co wspólne; ubranko i plansza zostają na urządzeniu */
+const shared=p=>({win:p.win,best:p.best,up:p.up,upv:p.upv,dev:p.dev,time:p.time});
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,q)=>(a[q]=v[q],a),{}):v);
+function mergeP(a,b){ // to samo scalanie robi skrypt w Arkuszu (funkcja scal)
+  b=norm(b);const o={...a,win:{...a.win,...b.win},dev:{...a.dev}},n=b.upv>a.upv?b:a,ids=new Set();
+  for(const k in b.dev){const x=o.dev[k]||{e:0,k:0,r:0},y=b.dev[k];o.dev[k]={e:Math.max(x.e,y.e),k:Math.max(x.k,y.k),r:Math.max(x.r,y.r)};}
+  o.up={...n.up};o.upv=n.upv;o.time=Math.max(a.time,b.time);o.best=[...a.best,...b.best].sort((x,y)=>y.s-x.s).filter(x=>!ids.has(x.id)&&ids.add(x.id)).slice(0,12);return derive(o);
+}
+const hasData=p=>Object.keys(p.dev).length>0;
+function refresh(){if(state==='menu'){if(cur==='title')drawTitle();if(cur==='rank')drawRank();if(cur==='shop')drawShop();}}
+/* a) wersja w Claude: zapis w bazie artefaktu */
 let DB=null;const CL={ready:{},busy:{},again:{}};
-function mergeP(a,b){const n=(b.rev||0)>(a.rev||0)?b:a,o=n===a?b:a,ids=new Set(),best=[...(a.best||[]),...(b.best||[])].sort((x,y)=>y.s-x.s).filter(x=>!ids.has(x.id)&&ids.add(x.id)).slice(0,12);
-  return{...blank(),...n,win:{...o.win,...n.win},best,rev:Math.max(a.rev||0,b.rev||0),stat:{kills:Math.max(a.stat.kills,b.stat?.kills||0),time:Math.max(a.stat.time,b.stat?.time||0),runs:Math.max(a.stat.runs,b.stat?.runs||0)}};}
-async function cloud(){
+async function dbInit(){
   try{if(!window.claude?.use)return;DB=await window.claude.use('db');if(!DB)return;
-    for(const pid in PLAYERS){const s=await DB.doc('saves/'+pid).get();if(!s.exists){if(s.metadata?.fromCache)continue;}else{const d=JSON.parse(JSON.stringify(s.data()));if(d&&d.stat)SAVE.p[pid]=mergeP(SAVE.p[pid],d);}CL.ready[pid]=true;if(!s.exists&&SAVE.p[pid].rev>0)cloudPush(pid);}
-    save();if(state==='menu')drawTitle();
+    for(const pid in PLAYERS){const s=await DB.doc('saves/'+pid).get();if(!s.exists&&s.metadata?.fromCache)continue;const r=s.exists?JSON.parse(JSON.stringify(s.data())):null;if(r)SAVE.p[pid]=mergeP(SAVE.p[pid],r);CL.ready[pid]=true;if(hasData(SAVE.p[pid])&&(!r||canon(shared(SAVE.p[pid]))!==canon(shared(norm(r)))))dbPush(pid);}
+    store();refresh();
   }catch(e){}
 }
-async function cloudPush(pid){if(!DB||!CL.ready[pid])return;if(CL.busy[pid]){CL.again[pid]=1;return;}CL.busy[pid]=1;try{await DB.doc('saves/'+pid).set(JSON.parse(JSON.stringify(SAVE.p[pid])));}catch(e){}CL.busy[pid]=0;if(CL.again[pid]){CL.again[pid]=0;cloudPush(pid);}}
+async function dbPush(pid){if(!DB||!CL.ready[pid])return;if(CL.busy[pid]){CL.again[pid]=1;return;}CL.busy[pid]=1;try{await DB.doc('saves/'+pid).set(JSON.parse(JSON.stringify(shared(SAVE.p[pid]))));}catch(e){}CL.busy[pid]=0;if(CL.again[pid]){CL.again[pid]=0;dbPush(pid);}}
+/* b) wersja na GitHubie: skrypt przy Arkuszu Google, tak jak w typerach */
+const NET={on:!!CLOUD_URL,st:'',at:0,busy:false,q:new Set()};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function netGet(q){const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);try{return await(await fetch(CLOUD_URL+'?'+q+'&t='+Date.now(),{signal:c.signal})).json();}finally{clearTimeout(t);}}
+async function netSend(o){if(navigator.onLine===false)return{ok:false,powod:'siec'}; // formularz w ukrytej ramce omija CORS; wynik odbieramy osobnym odczytem
+  const nonce=Array.from({length:16},()=>Math.floor(Math.random()*36).toString(36)).join(''),f=document.createElement('iframe'),m=document.createElement('form'),i=document.createElement('input');
+  f.name='net'+nonce;f.hidden=true;m.action=CLOUD_URL;m.method='POST';m.target=f.name;m.hidden=true;i.name='payload';i.value=JSON.stringify({...o,nonce,kod:SAVE.kod});m.append(i);document.body.append(f,m);m.submit();
+  try{for(let n=0;n<14;n++){await wait(n<3?900:1700);let r;try{r=await netGet('wynik='+nonce);}catch(e){if(navigator.onLine===false)break;continue;}if(!r.czekaj)return r;}return{ok:false,powod:'siec'};}finally{f.remove();m.remove();}
+}
+async function netPull(){
+  if(!NET.on)return;try{const r=await netGet('gracze=1');if(!r.ok)throw 0;
+    for(const pid in PLAYERS){const x=r.gracze[pid];if(x)SAVE.p[pid]=mergeP(SAVE.p[pid],x);if(hasData(SAVE.p[pid])&&(!x||canon(shared(SAVE.p[pid]))!==canon(shared(norm(x)))))NET.q.add(pid);}
+    NET.at=Date.now();NET.st='';store();refresh();netFlush();
+  }catch(e){NET.st='siec';refresh();}
+}
+function netPush(pid){if(!NET.on)return;NET.q.add(pid);netFlush();}
+async function netFlush(){
+  if(NET.busy||!NET.q.size||!SAVE.kod)return;NET.busy=true;
+  while(NET.q.size&&SAVE.kod){const pid=[...NET.q][0];NET.q.delete(pid);const r=await netSend({gracz:pid,dane:shared(SAVE.p[pid])});
+    if(r.ok){if(r.dane)SAVE.p[pid]=mergeP(SAVE.p[pid],r.dane);NET.at=Date.now();NET.st='';store();}
+    else{NET.q.add(pid);NET.st=r.powod;if(r.powod==='kod'){SAVE.kod='';store();}else{clearTimeout(NET.tm);NET.tm=setTimeout(netFlush,r.powod==='siec'?8000:60000);}break;}}
+  NET.busy=false;refresh();
+}
+async function netCode(k){SAVE.kod=k.trim();NET.st='sprawdzam';drawRank();const r=await netSend({});if(r.ok){NET.st='';store();await netPull();}else{NET.st=r.powod;SAVE.kod='';store();}refresh();}
 
 /* ---------- EKRANY ---------- */
 let state='menu',cur='title',opts=[],guard=0;
@@ -1035,9 +1077,9 @@ function show(id){for(const s of document.querySelectorAll('.scr'))s.classList.t
 function sndLabels(){for(const b of document.querySelectorAll('[data-snd]')){const k=b.dataset.snd;b.textContent=(k==='m'?'Muzyka: ':'Dźwięki: ')+(AU.on[k]?'tak':'nie');}}
 function drawTitle(){
   $('who').innerHTML=Object.keys(PLAYERS).map(k=>`<button id="who-${k}" data-who="${k}" aria-pressed="${k===SAVE.cur}">${ico(k==='gosc'?'i_lapy':'f_'+k,k==='gosc'?1.6:1.7)}<span>${PLAYERS[k]}</span></button>`).join('');
-  $('b-shop').innerHTML='<span style="display:flex;gap:8px;align-items:center">Miska '+ico('smaczek',1.6)+nf(me().coins)+'</span>';$('b-shop').setAttribute('aria-label','Miska, smaczki: '+nf(me().coins));sndLabels();
+  $('b-shop').innerHTML='<span style="display:flex;gap:8px;align-items:center">Miska '+ico('smaczek',1.6)+nf(me().coins)+'</span>';$('b-shop').setAttribute('aria-label','Miska, smaczki: '+nf(me().coins));sndLabels();$('b-link').hidden=!NET.on||!!SAVE.kod;
 }
-function home(){state='menu';G=null;song('menu');drawTitle();show('title');}
+function home(){state='menu';netPull();G=null;song('menu');drawTitle();show('title');}
 const fitOK=k=>!OUTFITS[k].ok||!!OUTFITS[k].ok(me()),stOK=k=>!STAGES[k].need||!!me().win[STAGES[k].need];
 function drawPickScreen(){
   const m=me();if(!fitOK(m.fit))m.fit='klasyk';if(!stOK(m.stage))m.stage='park';
@@ -1051,8 +1093,15 @@ function drawPickScreen(){
 const price=(k)=>SHOP[k].cost*((me().up[k]||0)+1);
 function drawShop(){const m=me();$('purse').textContent='Masz '+nf(m.coins)+' '+plural(m.coins,'smaczek','smaczki','smaczków')+'. Zakupy działają w każdej rundzie gracza '+PLAYERS[SAVE.cur]+'.';
   $('shoplist').innerHTML=Object.entries(SHOP).map(([k,s])=>{const l=m.up[k]||0,full=l>=s.max;return`<button id="buy-${k}" data-buy="${k}" ${full||m.coins<price(k)?'disabled':''}>${ico('i_'+s.icon,2.6)}<h3>${s.name}</h3><span>${s.desc}</span><span class="pips">${Array.from({length:s.max},(_,i)=>`<i class="${i<l?'f':''}"></i>`).join('')}</span><span></span><span class="price">${full?'Komplet':ico('smaczek',2)+nf(price(k))}</span></button>`;}).join('');}
-function drawRank(){const a=Object.keys(PLAYERS).flatMap(p=>SAVE.p[p].best.filter(b=>b.v===3).map(b=>({...b,p}))).sort((x,y)=>y.s-x.s).slice(0,20);
-  $('ranklist').innerHTML=a.length?`<ol>${a.map((b,i)=>`<li><b>${i+1}</b><h3>${esc(PLAYERS[b.p])}</h3><span class="d">${esc(STAGES[b.st]?.name||'')}, ${fmt(+b.t||0)}, ${nf(+b.k||0)} pokonanych${b.w?', boss padł':''}</span><span class="pts">${nf(+b.s||0)}</span></li>`).join('')}</ol>`:'<p style="color:#fff6e6;font-size:18px">Pusto. Pierwszy spacer przed wami, a pierwsze miejsce wciąż do wzięcia.</p>';}
+const allBest=()=>Object.keys(PLAYERS).flatMap(p=>SAVE.p[p].best.filter(b=>b.v===3).map(b=>({...b,p}))).sort((x,y)=>y.s-x.s);
+function famRec(sc){const r=allBest().filter(b=>b.p!==SAVE.cur)[0];return!r?'':r.s>=sc?' Do rekordu, który ma '+esc(PLAYERS[r.p])+', zabrakło '+nf(r.s-sc+1)+' pkt.':allBest()[0].id===G.rid?' <b>To najlepszy wynik w rodzinie!</b>':'';}
+const NETMSG={kod:'To nie ten kod. Spróbuj jeszcze raz.','brak-kodu':'W Arkuszu nie wpisano jeszcze kodu rodzinnego.',przerwa:'Za dużo błędnych prób. Odczekaj 10 minut.',siec:'Nie ma połączenia. Wyniki są bezpieczne w telefonie i wyślą się później.',sprawdzam:'Sprawdzam kod…',blad:'Arkusz zgłosił błąd. Wyniki są bezpieczne w telefonie i wyślą się później.',gracz:'Arkusz nie zna tego gracza.'};
+function drawRank(){const a=allBest().slice(0,20),kv=$('kod')?.value||'',foc=document.activeElement?.id==='kod';
+  const net=!NET.on?'':SAVE.kod&&NET.st!=='sprawdzam'?`<p class="net">${NET.st?NETMSG[NET.st]||'':NET.at?'Wspólny ranking działa. Stan z '+new Date(NET.at).toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'.':'Łączę…'}</p>`
+    :`<form class="net" id="kodf"><label for="kod">Kod rodzinny. Podajesz go raz, a wyniki z tego urządzenia trafiają do wspólnego rankingu.</label><div class="row"><input id="kod" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="b-kod" ${NET.st==='sprawdzam'?'disabled':''}>Połącz</button></div>${NET.st?`<b>${NETMSG[NET.st]||''}</b>`:''}</form>`;
+  $('ranklist').innerHTML=net+(a.length?`<ol>${a.map((b,i)=>`<li><b>${i+1}</b><h3 class="who">${ico(b.p==='gosc'?'i_lapy':'f_'+b.p,1.4)}${esc(PLAYERS[b.p])}</h3><span class="d">${esc(STAGES[b.st]?.name||'')}, ${fmt(+b.t||0)}, ${nf(+b.k||0)} pokonanych${b.w?', boss padł':''}</span><span class="pts">${nf(+b.s||0)}</span></li>`).join('')}</ol>`:'<p style="color:#fff6e6;font-size:18px">Pusto. Pierwszy spacer przed wami, a pierwsze miejsce wciąż do wzięcia.</p>');
+  if($('kod')){$('kod').value=kv;if(foc)$('kod').focus();}}
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='kodf'&&$('kod').value.trim())netCode($('kod').value);});
 function drawHelp(){
   const it=[['xp1','Chrupki: doświadczenie'],['smaczek','Smaczki: waluta w Misce'],['puszka','Mokra karma: leczy 30%'],['gwizdek','Gwizdek: ściąga wszystkie chrupki'],['dzwonek','Dzwonek do drzwi: wielkie szczekanie'],['paczka','Paczka: 1, 3 albo 5 ulepszeń'],['kosz','Kosz: przewróć i zobacz']];
   $('helpbody').innerHTML=`<h3>O co chodzi</h3><p class="t">Przetrwaj ${ROUND/60} minut i pokonaj finałowego bossa. Bronie strzelają same, Ty tylko biegasz i zbierasz chrupki. Klawisze: strzałki lub WASD, Esc to pauza, 1–4 wybiera kartę, M wycisza muzykę. Na telefonie przyłóż palec i ciągnij. Pad: lewa gałka, A, Start.</p>
@@ -1083,20 +1132,20 @@ function pause(){if(state!=='play'||G.done)return;state='pause';const s=P.s,pc=v
 const SRC={kuba:'Kuba',tomek:'Tomek',petarda:'Petardy',dzwonek:'Dzwonek do drzwi',zycie:'Drugie życie'};
 function finish(win){
   state='over';const m=me(),t=Math.floor(G.t);let bonus=0;
-  if(!G.rid){G.rid=Date.now().toString(36)+(R(1e6)|0).toString(36);m.stat.runs++;G.bk=0;G.bt=0;G.bc=0;bonus=Math.floor(G.kills/40)+(win?100:0);}
+  if(!G.rid){G.rid=Date.now().toString(36)+(R(1e6)|0).toString(36);mydev(m).r++;G.bk=0;G.bt=0;G.bc=0;bonus=Math.floor(G.kills/40)+(win?100:0);}
   const mult={park:1,rynek:1.25,salon:1.5}[G.sid],score=Math.round((G.kills+t*2+G.lvl*10+G.bossN*250+(win||m.win[G.sid]&&G.endless?1000:0))*mult);
   const before=Object.keys(OUTFITS).filter(fitOK),bs=Object.keys(STAGES).filter(stOK);
-  m.stat.kills+=G.kills-G.bk;m.stat.time=Math.max(m.stat.time,t);m.coins+=G.coins-G.bc+bonus;G.bk=G.kills;G.bc=G.coins;G.earn=(G.earn||0)+bonus;
+  mydev(m).k+=G.kills-G.bk;m.time=Math.max(m.time,t);mydev(m).e+=G.coins-G.bc+bonus;derive(m);G.bk=G.kills;G.bc=G.coins;G.earn=(G.earn||0)+bonus;
   if(win)m.win[G.sid]=true;const rec=!m.best.some(b=>b.v===3)||score>Math.max(0,...m.best.filter(b=>b.id!==G.rid&&b.v===3).map(b=>b.s));
   m.best=m.best.filter(b=>b.id!==G.rid);m.best.push({id:G.rid,s:score,t,k:G.kills,l:G.lvl,st:G.sid,w:win||G.endless,v:3});m.best.sort((a,b)=>b.s-a.s);m.best.length=Math.min(12,m.best.length);save(SAVE.cur);
   const news=[...Object.keys(OUTFITS).filter(k=>fitOK(k)&&!before.includes(k)).map(k=>'nowe ubranko: '+OUTFITS[k].name),...Object.keys(STAGES).filter(k=>stOK(k)&&!bs.includes(k)).map(k=>'nowa plansza: '+STAGES[k].name)];
   sfx(win?'wygrana':'klik');$('ovh').textContent=win?'Dobry pies! Najlepszy pies!':G.done==='dead'?'Bazyl idzie spać':'Koniec spaceru';
-  $('ovp').innerHTML=(win?'Finałowy boss leży, dzielnica jest bezpieczna.':G.done==='dead'?'Tylko się położył. Jutro też jest spacer.':'Wracamy do miski.')+(rec?' <b>Nowy rekord gracza '+esc(PLAYERS[SAVE.cur])+'!</b>':'')+(news.length?'<br><b>Odblokowano: '+news.join(', ')+'.</b>':'');
+  $('ovp').innerHTML=(win?'Finałowy boss leży, dzielnica jest bezpieczna.':G.done==='dead'?'Tylko się położył. Jutro też jest spacer.':'Wracamy do miski.')+(rec?' <b>Nowy rekord gracza '+esc(PLAYERS[SAVE.cur])+'!</b>':'')+famRec(score)+(news.length?'<br><b>Odblokowano: '+news.join(', ')+'.</b>':'');
   const d=Object.entries(G.dmg).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=d[0]?d[0][1]:1;
   $('ovb').innerHTML=`<div class="stat">${[['Wynik',nf(score)],['Czas',fmt(t)],['Pokonani',nf(G.kills)],['Poziom',G.lvl],['Smaczki',nf(G.coins+G.earn)]].map(a=>`<div><b>${a[1]}</b>${a[0]}</div>`).join('')}</div><div><h3 style="margin-bottom:8px">Kto zrobił robotę</h3><div class="bars">${d.map(([k,v])=>{const w=G.wp.find(a=>a.id===k);return`<span>${w?(w.evo?WEAPONS[k].evo.name:WEAPONS[k].name):SRC[k]||k}</span><i style="width:${Math.max(2,v/mx*100)}%"></i><b>${nf(v)}</b>`;}).join('')}</div></div>`;
   $('b-endless').style.display=win?'':'none';show('over');
 }
-function start(){const m=me();audioInit();save(SAVE.cur);newRun(m.stage,m.fit,m.up);state='play';song(STAGES[m.stage].song);HUDC={};slots();show('none');say(STAGES[m.stage].name,'',2);}
+function start(){const m=me();audioInit();save();newRun(m.stage,m.fit,m.up);state='play';song(STAGES[m.stage].song);HUDC={};slots();show('none');say(STAGES[m.stage].name,'',2);}
 
 /* ---------- HUD ---------- */
 let HUDC={};const setT=(id,v)=>{if(HUDC[id]!==v){HUDC[id]=v;$(id).textContent=v;}};
@@ -1135,6 +1184,7 @@ function nav(dx,dy){ // ruch po przyciskach padem i strzałkami
 }
 function back(){if(['pick','shop','rank','help'].includes(cur)){sfx('klik2');drawTitle();show('title');}else if(state==='pause')resume();}
 addEventListener('keydown',e=>{
+  if(e.target.closest?.('input'))return;
   if(e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;K[c]=true;
   if(/^Arrow|^Space$/.test(c))e.preventDefault();if(e.repeat&&state==='play')return;
   if(c==='Escape'||c==='KeyP'){state==='play'?pause():back();return;}
@@ -1155,7 +1205,7 @@ for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.point
 addEventListener('contextmenu',e=>e.preventDefault());
 function toggleSnd(k){AU.on[k]=!AU.on[k];SAVE.snd=AU.on;audioInit();audioVol();save();sndLabels();}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(state==='menu'&&!AU.song)song('menu');b.blur();const d=b.dataset;
+  const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();if(state==='menu'&&!AU.song)song('menu');if(b.id==='b-kod')return;b.blur();const d=b.dataset;
   if(d.card!==undefined)return choose(+d.card);
   if(d.snd)return toggleSnd(d.snd);
   if('back'in d)return back();
@@ -1163,11 +1213,11 @@ document.addEventListener('click',e=>{
   if(d.who){SAVE.cur=d.who;save();drawTitle();return;}
   if(d.st){me().stage=d.st;save();drawPickScreen();return;}
   if(d.fit){me().fit=d.fit;save();drawPickScreen();return;}
-  if(d.buy){const m=me(),c=price(d.buy);if(m.coins>=c&&(m.up[d.buy]||0)<SHOP[d.buy].max){m.coins-=c;m.up[d.buy]=(m.up[d.buy]||0)+1;save(SAVE.cur);sfx('coin');drawShop();}return;}
+  if(d.buy){const m=me(),c=price(d.buy);if(m.coins>=c&&(m.up[d.buy]||0)<SHOP[d.buy].max){m.up[d.buy]=(m.up[d.buy]||0)+1;m.upv++;save(SAVE.cur);sfx('coin');drawShop();}return;}
   switch(b.id){
     case'b-go':drawPickScreen();show('pick');break;case'b-start':start();break;
-    case'b-shop':drawShop();show('shop');break;case'b-rank':drawRank();show('rank');break;case'b-help':drawHelp();show('help');break;
-    case'b-refund':{const m=me();for(const k in m.up)for(let i=0;i<m.up[k];i++)m.coins+=SHOP[k].cost*(i+1);m.up={};save(SAVE.cur);drawShop();break;}
+    case'b-shop':drawShop();show('shop');break;case'b-link':case'b-rank':drawRank();show('rank');netPull();break;case'b-help':drawHelp();show('help');break;
+    case'b-refund':{const m=me();m.up={};m.upv++;save(SAVE.cur);drawShop();break;}
     case'b-reroll':if(G.rer>0){G.rer--;openLevel(1);}break;case'b-skip':G.pend--;G.coins+=3;G.pend>0?openLevel(1):resume();break;
     case'b-loot':if(performance.now()>guard)resume();break;case'b-pause':pause();break;case'b-res':resume();break;case'b-end':finish(false);break;
     case'b-again':start();break;case'b-home':home();break;
@@ -1183,6 +1233,7 @@ function loop(now){
     if(!G.done&&G.pend>0)openLevel();else if(G.chests>0&&G.done!=='dead')openChest();else if(G.done==='win'&&G.winT<=0)finish(true);else if(G.done==='dead'&&G.deadT<=0)finish(false);}
   if(state==='menu')renderTitle(now/1000,me().fit);else{render();hud();}
 }
-buildSprites();buildGround();resize();addEventListener('resize',resize);drawTitle();requestAnimationFrame(t=>{last=t;loop(t);});cloud();
+buildSprites();buildGround();resize();addEventListener('resize',resize);drawTitle();requestAnimationFrame(t=>{last=t;loop(t);});dbInit();netPull();
+addEventListener('online',netPull);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state!=='play'&&Date.now()-NET.at>30000)netPull();});
 </script>
 </body></html>
